@@ -295,7 +295,7 @@ Pre-boil specific gravity: {:.3f}
 
         if _default_format == 'yaml':
             print('    mash-and-lauter:')
-        print(tab)
+        tab.display()
 
         # Infusion schedule table
         tab = Table(data=(self.T_mash, T_infusion, v_infusion),
@@ -308,7 +308,7 @@ Sparge with {:.1f} gal of water
 Collect {:.1f} gal of wort
 '''.format(v_mash, v_mash * 4 / grain_weight, v_sparge, v_kettle)
 
-        print(tab)
+        tab.display()
 
         return wort
 
@@ -378,7 +378,7 @@ Post-boil: {:.1f} gal at {:.3f}, {:.0f} IBU
 
         if _default_format == 'yaml':
             print('    hopping:')
-        print(tab)
+        tab.display()
 
         return Wort(sg_postboil, v_postboil, sum(bit))
 

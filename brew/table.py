@@ -65,7 +65,16 @@ class Table:
 
         tab = ''
         if self.format in ['html', 'notebook']:
-            thead = '<tr><th>' + '</th><th>'.join(self.names) + '</th></tr>'
+            names, footer = self.names, self.footer
+            if self.format == 'notebook':
+                from html import escape
+                names = [escape(name) for name in names]
+                formatted_tab = [[escape(cell) for cell in row]
+                                 for row in formatted_tab]
+                if footer is not None:
+                    footer = escape(footer)
+
+            thead = '<tr><th>' + '</th><th>'.join(names) + '</th></tr>'
             tbody = ['<tr><td>' + '</td><td>'.join(row) + '</td></tr>'
                      for row in formatted_tab]
 
@@ -74,11 +83,11 @@ class Table:
   <thead>
     {thead}
   </thead>""".format(thead=thead)
-            if self.footer is not None:
+            if footer is not None:
                 tab += """
   <tfoot>
     <tr><td colspan="{ncols}">{tfoot}</td></tr>
-  </tfoot>""".format(ncols=ncols, tfoot=self.footer.replace('\n', '<br/>'))
+  </tfoot>""".format(ncols=ncols, tfoot=footer.replace('\n', '<br/>'))
 
             tab += """
   <tbody>
@@ -133,8 +142,16 @@ class Table:
             if self.footer is not None:
                 tab += self.footer + '\n'
 
-        if self.format == 'notebook':
-            from IPython.display import HTML, display_html
-            tab = HTML(tab)
-
         return tab
+
+    def _repr_html_(self):
+        if self.format == 'notebook':
+            return str(self)
+
+    def display(self):
+        """Show rich output in a notebook and print other formats."""
+        if self.format == 'notebook':
+            from IPython.display import display
+            display(self)
+        else:
+            print(self)
